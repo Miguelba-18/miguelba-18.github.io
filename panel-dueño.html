@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechZone | Panel Administrativo</title>
+    <style>
+        :root {
+            --bg-principal: #090d16;
+            --bg-tarjeta: #121824;
+            --bg-seccion: #1a2234;
+            --texto-claro: #f3f4f6;
+            --texto-mutado: #9ca3af;
+            --acento: #d4af37;
+            --borde: rgba(255, 255, 255, 0.05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-principal);
+            color: var(--texto-claro);
+            padding: 40px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--borde);
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+
+        h1 span {
+            color: var(--acento);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .tab-btn {
+            background: var(--bg-tarjeta);
+            color: var(--texto-mutado);
+            border: 1px solid var(--borde);
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .tab-btn.activo {
+            background: rgba(212, 175, 55, 0.1);
+            color: var(--acento);
+            border-color: var(--acento);
+        }
+
+        .contenido-seccion {
+            display: none;
+        }
+
+        .contenido-seccion.activo {
+            display: block;
+        }
+
+        /* TABLAS ELEGANTES */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--bg-tarjeta);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--borde);
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 16px;
+            text-align: left;
+            border-bottom: 1px solid var(--borde);
+            font-size: 14px;
+        }
+
+        th {
+            background-color: rgba(255, 255, 255, 0.02);
+            color: var(--acento);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 0.5px;
+        }
+
+        tr:hover {
+            background: rgba(255, 255, 255, 0.01);
+        }
+
+        .vacio {
+            text-align: center;
+            color: var(--texto-mutado);
+            padding: 40px;
+        }
+
+        .badge-dinero {
+            color: #10b981;
+            font-weight: 700;
+        }
+        
+        .btn-limpiar {
+            background: transparent;
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            color: #ef4444;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+        .btn-limpiar:hover {
+            background: #ef4444;
+            color: #fff;
+        }
+
+        /* NUEVO: Contenedor para el total general */
+        .contenedor-total {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+
+        .tarjeta-total {
+            background: var(--bg-tarjeta);
+            border: 1px solid var(--borde);
+            border-radius: 10px;
+            padding: 15px 25px;
+            text-align: right;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        .tarjeta-total span {
+            display: block;
+            font-size: 12px;
+            color: var(--texto-mutado);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        .tarjeta-total rgb {
+            font-size: 24px;
+            color: #10b981;
+            font-weight: 800;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Panel de control <span></span></h1>
+        <button class="btn-limpiar" onclick="limpiarTodo()">Resetear Base de Datos</button>
+    </header>
+
+    <div class="tabs">
+        <button class="tab-btn activo" onclick="cambiarSeccion(event, 'sec-ventas')">💰 Historial de Ventas</button>
+        <button class="tab-btn" onclick="cambiarSeccion(event, 'sec-clientes')">👥 Registro de Clientes</button>
+        <button class="tab-btn" onclick="cambiarSeccion(event, 'sec-quejas')">📩 Quejas y Dudas</button>
+    </div>
+
+    <div id="sec-ventas" class="contenido-seccion activo">
+        <h2>Transacciones Recibidas</h2>
+        <table id="tabla-ventas">
+            <thead>
+                <tr>
+                    <th>ID Orden</th>
+                    <th>Cliente</th>
+                    <th>Correo</th>
+                    <th>Fecha</th>
+                    <th>Productos</th>
+                    <th>Método</th>
+                    <th>Total M.N.</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+
+        <div class="contenedor-total">
+            <div class="tarjeta-total">
+                <span>Monto Total Acumulado</span>
+                <div id="monto-total-general" class="badge-dinero" style="font-size: 24px;">$0.00</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="sec-clientes" class="contenido-seccion">
+        <h2>Clientes en el Sistema</h2>
+        <table id="tabla-clientes">
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Correo Electrónico</th>
+                    <th>Teléfono</th>
+                    <th>País</th>
+                    <th>Fecha de Alta</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <div id="sec-quejas" class="contenido-seccion">
+        <h2>Buzón de Dudas y Quejas Premium</h2>
+        <table id="tabla-quejas">
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Cliente</th>
+                    <th>Contacto</th>
+                    <th>Mensaje / Solicitud</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", cargarDatosPanel);
+
+        function cambiarSeccion(event, idSeccion) {
+            const secciones = document.querySelectorAll('.contenido-seccion');
+            secciones.forEach(sec => sec.classList.remove('activo'));
+            const botones = document.querySelectorAll('.tab-btn');
+            botones.forEach(btn => btn.classList.remove('activo'));
+
+            document.getElementById(idSeccion).classList.add('activo');
+            event.currentTarget.classList.add('activo');
+        }
+
+        function cargarDatosPanel() {
+            // 1. CARGAR VENTAS Y CALCULAR TOTAL
+            const ventas = JSON.parse(localStorage.getItem('historial_ventas')) || [];
+            const tbodyVentas = document.querySelector('#tabla-ventas tbody');
+            tbodyVentas.innerHTML = ventas.length === 0 ? '<tr><td colspan="7" class="vacio">No se registran transacciones actualmente.</td></tr>' : '';
+            
+            let totalAcumulado = 0; // Variable para almacenar la suma
+
+            ventas.forEach(v => {
+                // Sumamos al total (convertimos a flotante por seguridad en caso de venir como string)
+                const monto = parseFloat(v.total) || 0;
+                totalAcumulado += monto;
+
+                tbodyVentas.innerHTML += `
+                    <tr>
+                        <td><strong>${v.id}</strong></td>
+                        <td>${v.cliente}</td>
+                        <td>${v.correo}</td>
+                        <td>${v.fecha}</td>
+                        <td>${v.productos}</td>
+                        <td><span style="font-size:12px; background:rgba(255,255,255,0.05); padding:4px 8px; border-radius:4px;">${v.metodo}</span></td>
+                        <td class="badge-dinero">$${monto.toFixed(2)}</td>
+                    </tr>
+                `;
+            });
+
+            // Renderizar el total general calculado con formato numérico correcto
+            document.getElementById('monto-total-general').innerText = `$${totalAcumulado.toFixed(2)}`;
+
+            // 2. CARGAR CLIENTES
+            const clientes = JSON.parse(localStorage.getItem('clientes_techzone')) || [];
+            const tbodyClientes = document.querySelector('#tabla-clientes tbody');
+            tbodyClientes.innerHTML = clientes.length === 0 ? '<tr><td colspan="5" class="vacio">Ningún cliente se ha registrado aún.</td></tr>' : '';
+            clientes.forEach(c => {
+                tbodyClientes.innerHTML += `
+                    <tr>
+                        <td><strong>${c.nombre}</strong></td>
+                        <td>${c.correo}</td>
+                        <td>${c.telefono}</td>
+                        <td>${c.pais}</td>
+                        <td style="color:var(--texto-mutado); font-size:12px;">${c.fechaRegistro}</td>
+                    </tr>
+                `;
+            });
+
+            // 3. CARGAR QUEJAS
+            const quejas = JSON.parse(localStorage.getItem('quejas_techzone')) || [];
+            const tbodyQuejas = document.querySelector('#tabla-quejas tbody');
+            tbodyQuejas.innerHTML = quejas.length === 0 ? '<tr><td colspan="4" class="vacio">El buzón está vacío. ¡Buen trabajo!</td></tr>' : '';
+            quejas.forEach(q => {
+                tbodyQuejas.innerHTML += `
+                    <tr>
+                        <td style="color:var(--texto-mutado); font-size:12px; white-space:nowrap;">${q.fecha}</td>
+                        <td><strong>${q.cliente}</strong></td>
+                        <td>${q.correo}</td>
+                        <td style="font-style:italic; color:#fff;">"${q.mensaje}"</td>
+                    </tr>
+                `;
+            });
+        }
+
+        function limpiarTodo() {
+            if (confirm("¿Estás seguro de vaciar toda la información del panel? Esto borrará el historial global.")) {
+                localStorage.clear();
+                cargarDatosPanel();
+            }
+        }
+    </script>
+</body>
+</html>

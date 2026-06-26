@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechZone | Tienda Premium</title>
+    <style>
+        /* --- ESTILOS GLOBALES & VARIABLES --- */
+        :root {
+            --bg-principal: #0b0f19;
+            --bg-tarjeta: #151c2c;
+            --bg-input: #1e2640;
+            --texto-claro: #f3f4f6;
+            --texto-mutado: #9ca3af;
+            --acento: #d4af37; /* Dorado Elegante */
+            --acento-hover: #f3cf65;
+            --exito: #10b981;
+            --borde: rgba(255, 255, 255, 0.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-principal);
+            color: var(--texto-claro);
+            line-height: 1.6;
+        }
+
+        /* --- ENCABEZADO --- */
+        header {
+            background-color: rgba(21, 28, 44, 0.8);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--borde);
+            padding: 20px 40px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: #fff;
+        }
+
+        header h1 span {
+            color: var(--acento);
+        }
+
+        .header-botones {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .contador-carrito {
+            font-weight: 600;
+            background: var(--acento);
+            color: #000;
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-size: 14px;
+            box-shadow: 0 4px 12px rgba(212, 175, 55, 0.3);
+        }
+
+        .btn-historial-header {
+            background: transparent;
+            color: var(--texto-claro);
+            border: 1px solid var(--borde);
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-historial-header:hover {
+            border-color: var(--acento);
+            color: var(--acento);
+        }
+
+        /* NUEVO: Botón de cerrar sesión */
+        .btn-cerrar-sesion {
+            background: transparent;
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-cerrar-sesion:hover {
+            background: #ef4444;
+            color: #fff;
+        }
+
+        /* --- SISTEMA DE PESTAÑAS (TABS) --- */
+        .tabs-contenedor {
+            max-width: 1300px;
+            margin: 30px auto 0;
+            padding: 0 30px;
+            display: flex;
+            gap: 15px;
+        }
+
+        .tab-boton {
+            background: var(--bg-tarjeta);
+            color: var(--texto-mutado);
+            border: 1px solid var(--borde);
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .tab-boton:hover {
+            color: #fff;
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .tab-boton.activo {
+            background: rgba(212, 175, 55, 0.1);
+            color: var(--acento);
+            border-color: var(--acento);
+        }
+
+        .seccion-productos {
+            display: none;
+        }
+
+        .seccion-productos.activo {
+            display: block;
+        }
+
+        /* --- CONTENEDOR PRINCIPAL --- */
+        .container {
+            max-width: 1300px;
+            margin: 20px auto 40px;
+            padding: 0 30px;
+            display: grid;
+            grid-template-columns: 2fr 1.2fr;
+            gap: 40px;
+        }
+
+        @media (max-width: 968px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        h2 {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 25px;
+            position: relative;
+            padding-bottom: 10px;
+        }
+
+        h2::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 50px;
+            height: 3px;
+            background: var(--acento);
+            border-radius: 2px;
+        }
+
+        /* --- CATÁLOGO DE PRODUCTOS --- */
+        .productos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 25px;
+        }
+
+        .producto-card {
+            background: var(--bg-tarjeta);
+            border: 1px solid var(--borde);
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .producto-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(212, 175, 55, 0.4);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        .producto-card img {
+            max-width: 100%;
+            height: 220px;
+            width: 100%;
+            object-fit: cover;
+            border-radius: 12px;
+            filter: brightness(0.9);
+            transition: filter 0.3s;
+        }
+
+        .producto-card:hover img {
+            filter: brightness(1.05);
+        }
+
+        .producto-card h3 {
+            margin: 15px 0 8px;
+            font-size: 18px;
+            font-weight: 500;
+        }
+
+        .producto-card .precio {
+            color: var(--acento);
+            font-weight: 700;
+            font-size: 22px;
+            margin-bottom: 20px;
+        }
+
+        .btn-agregar {
+            background-color: transparent;
+            color: var(--texto-claro);
+            border: 1px solid var(--acento);
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            width: 100%;
+            transition: all 0.2s;
+        }
+
+        .btn-agregar:hover {
+            background-color: var(--acento);
+            color: #000;
+            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.2);
+        }
+
+        /* --- LATERAL: CARRITO Y PASARELA --- */
+        .columna-pago {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .panel-elegante {
+            background: var(--bg-tarjeta);
+            border: 1px solid var(--borde);
+            padding: 30px;
+            border-radius: 16px;
+        }
+
+        .items-carrito {
+            list-style: none;
+            max-height: 200px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+        }
+
+        .item-carrito {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--borde);
+            font-size: 14px;
+        }
+
+        .carrito-total {
+            font-size: 20px;
+            font-weight: 700;
+            display: flex;
+            justify-content: space-between;
+            padding-top: 15px;
+            border-top: 1px solid var(--acento);
+            color: #fff;
+        }
+
+        /* --- MÉTODOS DE PAGO --- */
+        .metodos-pago {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .metodo-opcion {
+            border: 1px solid var(--borde);
+            background: var(--bg-input);
+            border-radius: 8px;
+            padding: 12px;
+            text-align: center;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .metodo-opcion.activo {
+            border-color: var(--acento);
+            color: var(--acento);
+            background: rgba(212, 175, 55, 0.05);
+        }
+
+        /* --- FORMULARIO DE TARJETA --- */
+        .grupo-input {
+            margin-bottom: 15px;
+        }
+
+        .grupo-input label {
+            display: block;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--texto-mutado);
+            margin-bottom: 6px;
+        }
+
+        .grupo-input input, .grupo-input select {
+            width: 100%;
+            background: var(--bg-input);
+            border: 1px solid var(--borde);
+            padding: 12px 16px;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 14px;
+            outline: none;
+            transition: border 0.2s;
+        }
+
+        .grupo-input input:focus, .grupo-input select:focus {
+            border-color: var(--acento);
+        }
+
+        .fila-doble {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .btn-finalizar {
+            background-color: var(--acento);
+            color: #000;
+            border: none;
+            padding: 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 700;
+            width: 100%;
+            font-size: 16px;
+            margin-top: 10px;
+            transition: background 0.2s;
+        }
+
+        .btn-finalizar:hover {
+            background-color: var(--acento-hover);
+        }
+
+        .btn-vaciar {
+            background: transparent;
+            color: var(--texto-mutado);
+            border: none;
+            cursor: pointer;
+            font-size: 12px;
+            text-decoration: underline;
+            margin-top: 10px;
+            display: block;
+            width: 100%;
+            text-align: center;
+        }
+
+        /* --- MODALES GENERALES --- */
+        .modal-historial {
+            display: none; 
+            position: fixed;
+            z-index: 1000;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(7, 11, 25, 0.85);
+            backdrop-filter: blur(8px);
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* MODAL EXCLUSIVO DE REGISTRO (BLOQUEANTE) */
+        #modal-registro {
+            display: flex; /* Se muestra al inicio */
+        }
+
+        .modal-contenido {
+            background: var(--bg-tarjeta);
+            border: 1px solid var(--borde);
+            padding: 30px;
+            border-radius: 16px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+            overflow-y: auto;
+        }
+
+        .cerrar-modal {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: transparent;
+            border: none;
+            color: var(--texto-mutado);
+            font-size: 24px;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .cerrar-modal:hover {
+            color: #fff;
+        }
+
+        .historial-cliente {
+            overflow-y: auto;
+            font-size: 13px;
+            margin-top: 15px;
+            padding-right: 5px;
+        }
+
+        .ticket-compra {
+            background: var(--bg-input);
+            padding: 14px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            border-left: 3px solid var(--acento);
+        }
+
+        .ticket-header {
+            display: flex;
+            justify-content: space-between;
+            color: var(--texto-mutado);
+            font-size: 11px;
+            margin-bottom: 6px;
+        }
+
+        /* --- PIE DE PÁGINA --- */
+        footer {
+            border-top: 1px solid var(--borde);
+            background-color: var(--bg-tarjeta);
+            padding: 5px 20px 40px;
+            text-align: center;
+            margin-top: 80px;
+        }
+
+        .contacto-form {
+            max-width: 450px;
+            margin: 25px auto 0;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .contacto-form input, .contacto-form textarea {
+            background: var(--bg-input);
+            border: 1px solid var(--borde);
+            padding: 12px;
+            border-radius: 8px;
+            color: white;
+        }
+
+        .contacto-form button {
+            background: var(--texto-claro);
+            color: #000;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="modal-registro" class="modal-historial">
+        <div class="modal-contenido">
+            <h2 style="text-align: center; margin-bottom: 10px;">Identificación de Cliente</h2>
+            <p style="color: var(--texto-mutado); text-align: center; font-size: 14px; margin-bottom: 25px;">
+                Introduce tus datos para acceder. Si tu correo ya existe, iniciaremos sesión con tu cuenta.
+            </p>
+            <form id="form-registro" onsubmit="event.preventDefault(); registrarCliente();">
+                <div class="grupo-input">
+                    <label>Correo Electrónico</label>
+                    <input type="email" id="reg-correo" placeholder="correo@ejemplo.com" required>
+                </div>
+                <div id="campos-registro-nuevo">
+                    <div class="grupo-input">
+                        <label>Nombre Completo</label>
+                        <input type="text" id="reg-nombre" placeholder="Ej. Juan Pérez">
+                    </div>
+                    <div class="grupo-input">
+                        <label>Teléfono Celular</label>
+                        <input type="tel" id="reg-telefono" placeholder="Ej. 5512345678">
+                    </div>
+                    <div class="grupo-input">
+                        <label>País / Región</label>
+                        <input type="text" id="reg-pais" placeholder="Ej. México">
+                    </div>
+                </div>
+                <button type="submit" class="btn-finalizar" style="margin-top: 20px;">Ingresar a la Tienda</button>
+            </form>
+        </div>
+    </div>
+
+    <header>
+        <h1>TECHZONE<span>.</span></h1>
+        <div class="header-botones">
+            <span id="usuario-identificado" style="font-size: 14px; color: var(--acento); font-weight: 600;"></span>
+            <button class="btn-cerrar-sesion" id="btn-logout" onclick="cerrarSesion()" style="display:none;">🔒 Cambiar Usuario</button>
+            <button class="btn-historial-header" onclick="abrirModalHistorial()">📜 Mis Compras</button>
+            <div id="cart-counter" class="contador-carrito">Carrito: 0</div>
+        </div>
+    </header>
+
+    <div class="tabs-contenedor">
+        <button class="tab-boton activo" onclick="cambiarPestana(event, 'perifericos')">💎 Colección Exclusiva</button>
+        <button class="tab-boton" onclick="cambiarPestana(event, 'hardware')">⚙️ Componentes Hardware</button>
+    </div>
+
+    <main class="container">
+        
+        <div class="columna-productos">
+            
+            <section id="perifericos" class="seccion-productos activo">
+                <h2>Colección Exclusiva</h2>
+                <div class="productos-grid">
+                    <div class="producto-card">
+                        <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=500" alt="Audífonos Premium">
+                        <h3>Audífonos Studio Pro</h3>
+                        <p class="precio">$299.00</p>
+                        <button class="btn-agregar" onclick="agregarAlCarrito('Audífonos Studio Pro', 299.00)">Añadir al Carrito</button>
+                    </div>
+
+                    <div class="producto-card">
+                        <img src="https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=500" alt="Teclado Mecánico">
+                        <h3>Teclado Alchemist RGB</h3>
+                        <p class="precio">$189.00</p>
+                        <button class="btn-agregar" onclick="agregarAlCarrito('Teclado Alchemist RGB', 189.00)">Añadir al Carrito</button>
+                    </div>
+
+                    <div class="producto-card">
+                        <img src="https://images.unsplash.com/photo-1615663245857-ac93bb7c39e7?w=500" alt="Mouse Premium">
+                        <h3>Mouse Aerodynamic</h3>
+                        <p class="precio">$125.00</p>
+                        <button class="btn-agregar" onclick="agregarAlCarrito('Mouse Aerodynamic', 125.00)">Añadir al Carrito</button>
+                    </div>
+
+                    <div class="producto-card">
+                        <img src="https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?w=500" alt="Monitor UltraWide">
+                        <h3>Monitor Horizon 34" Curved</h3>
+                        <p class="precio">$649.00</p>
+                        <button class="btn-agregar" onclick="agregarAlCarrito('Monitor Horizon 34 Curved', 649.00)">Añadir al Carrito</button>
+                    </div>
+
+                    <div class="producto-card">
+                        <img src="https://images.unsplash.com/photo-1542751371-adc38448a05e?w=500" alt="Silla Gamer Ergonómica">
+                        <h3>Silla Apex Ergonomic</h3>
+                        <p class="precio">$380.00</p>
+                        <button class="btn-agregar" onclick="agregarAlCarrito('Silla Apex Ergonomic', 380.00)">Añadir al Carrito</button>
+                    </div>
+
+                    <div class="producto-card">
+                        <img src="https://images.unsplash.com/photo-1593642632823-8f785ba67e45?w=500" alt="Hub USB C Elegante">
+                        <h3>Hub Minimalist USB-C</h3>
+                        <p class="precio">$75.00</p>
+                        <button class="btn-agregar" onclick="agregarAlCarrito('Hub Minimalist USB-C', 75.00)">Añadir al Carrito</button>
+                    </div>
+                </div>
+            </section>
+
+            <section id="hardware" class="seccion-productos">
+                <h2>Componentes Hardware</h2>
+                <div class="productos-grid">
+                    <div class="producto-card">
+                        <img src="https://images.unsplash.com/photo-1591488320449-011701bb6704?w=500" alt="Tarjeta Gráfica">
+                        <h3>GPU RTX Nova 4090 Ultra</h3>
+                        <p class="precio">$1,599.00</p>
+                        <button class="btn-agregar" onclick="agregarAlCarrito('GPU RTX Nova 4090 Ultra', 1599.00)">Añadir al Carrito</button>
+                    </div>
+
+                    <div class="producto-card">
+                        <img src="https://images.unsplash.com/photo-1581092160562-40aa08e78837?w=500" alt="Procesador">
+                        <h3>Procesador Quantum Core i9</h3>
+                        <p class="precio">$549.00</p>
+                        <button class="btn-agregar" onclick="agregarAlCarrito('Procesador Quantum Core i9', 549.00)">Añadir al Carrito</button>
+                    </div>
+
+                    <div class="producto-card">
+                        <img src="https://images.unsplash.com/photo-1562976540-1502c2145186?w=500" alt="Memoria RAM">
+                        <h3>RAM Fury Titanium 32GB DDR5</h3>
+                        <p class="precio">$165.00</p>
+                        <button class="btn-agregar" onclick="agregarAlCarrito('RAM Fury Titanium 32GB DDR5', 165.00)">Añadir al Carrito</button>
+                    </div>
+
+                    <div class="producto-card">
+                        <img src="https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?w=500" alt="Disco SSD NVMe">
+                        <h3>SSD Apex Overdrive 2TB NVMe</h3>
+                        <p class="precio">$195.00</p>
+                        <button class="btn-agregar" onclick="agregarAlCarrito('SSD Apex Overdrive 2TB NVMe', 195.00)">Añadir al Carrito</button>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <div class="columna-pago">
+            
+            <div class="panel-elegante">
+                <h2>Resumen del Pedido</h2>
+                <ul id="items-carrito" class="items-carrito">
+                    <li style="color: var(--texto-mutado); text-align: center; padding-top: 20px;">El carrito está vacío</li>
+                </ul>
+                <div class="carrito-total">
+                    <span>Total</span>
+                    <span id="total-precio">$0.00</span>
+                </div>
+                <button class="btn-vaciar" onclick="vaciarCarrito()">Vaciar Carrito</button>
+            </div>
+
+            <div class="panel-elegante">
+                <h2>Método de Pago</h2>
+                <div class="metodos-pago">
+                    <div class="metodo-opcion activo" id="btn-tarjeta" onclick="seleccionarMetodo('tarjeta')">💳 Tarjeta</div>
+                    <div class="metodo-opcion" id="btn-paypal" onclick="seleccionarMetodo('paypal')">💧 PayPal</div>
+                    <div class="metodo-opcion" id="btn-transf" onclick="seleccionarMetodo('transf')">🏛️ Banco</div>
+                </div>
+
+                <form id="form-pago" onsubmit="event.preventDefault(); procesarCheckout();">
+                    <div id="seccion-tarjeta">
+                        <div class="grupo-input">
+                            <label>Titular de la Tarjeta</label>
+                            <input type="text" id="card-name" placeholder="Nombre completo" required>
+                        </div>
+                        <div class="grupo-input">
+                            <label>Número de Tarjeta</label>
+                            <input type="text" id="card-number" maxlength="19" placeholder="0000 0000 0000 0000" required>
+                        </div>
+                        <div class="fila-doble">
+                            <div class="grupo-input">
+                                <label>Vencimiento</label>
+                                <input type="text" id="card-expiry" maxlength="5" placeholder="MM/AA" required>
+                            </div>
+                            <div class="grupo-input">
+                                <label>CVC</label>
+                                <input type="password" id="card-cvc" maxlength="4" placeholder="000" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="seccion-alternativa" style="display: none; padding: 20px 0; color: var(--texto-mutado); text-align: center;">
+                        Se te redirigirá de forma segura al proveedor externo para completar la transacción.
+                    </div>
+
+                    <button type="submit" class="btn-finalizar">Confirmar Pago</button>
+                </form>
+            </div>
+
+        </div>
+    </main>
+
+    <div id="modal-historial" class="modal-historial" onclick="cerrarModalHistorialExterno(event)">
+        <div class="modal-contenido">
+            <button class="cerrar-modal" onclick="cerrarModalHistorial()">&times;</button>
+            <h2>Mis Compras Recientes</h2>
+            <div id="historial-cliente" class="historial-cliente">
+                <p style="color: var(--texto-mutado); text-align: center;">Aún no has realizado compras.</p>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="contacto-form">
+            <h3 style="margin-top: 30px;">Atención Exclusiva</h3>
+            <p style="color: var(--texto-mutado); font-size: 14px;">Inscribe tus dudas sobre pedidos personalizados</p>
+            <input type="email" id="contacto-correo" placeholder="Correo electrónico" required readonly>
+            <textarea id="contacto-mensaje" placeholder="Mensaje..." rows="3" required></textarea>
+            <button type="button" onclick="enviarMensajeSoporte()">Enviar Solicitud</button>
+        </div>
+        <br><br>
+        <p style="color: var(--texto-mutado); font-size: 12px;">&copy; 2026 TECHZONE. Concepto de Alta Costura Tecnológica.</p>
+    </footer>
+
+    <script>
+        let carrito = [];
+        let total = 0;
+        let metodoSeleccionado = 'tarjeta';
+        let clienteActual = null;
+
+        document.addEventListener("DOMContentLoaded", () => {
+            verificarSesionCliente();
+            configurarManejadorCorreo();
+        });
+
+        // Evento inteligente: Si el correo ya existe, esconde los demás campos porque es un "Login"
+        function configurarManejadorCorreo() {
+            const inputCorreo = document.getElementById('reg-correo');
+            inputCorreo.addEventListener('input', () => {
+                const correo = inputCorreo.value.trim().toLowerCase();
+                let clientesGlobales = JSON.parse(localStorage.getItem('clientes_techzone')) || [];
+                const clienteExiste = clientesGlobales.find(c => c.correo === correo);
+                
+                const camposAdicionales = document.getElementById('campos-registro-nuevo');
+                const inputs = camposAdicionales.querySelectorAll('input');
+
+                if (clienteExiste) {
+                    camposAdicionales.style.display = 'none';
+                    inputs.forEach(i => i.required = false);
+                } else {
+                    camposAdicionales.style.display = 'block';
+                    inputs.forEach(i => i.required = true);
+                }
+            });
+        }
+
+        function verificarSesionCliente() {
+            // Cambiado a localStorage para retener la sesión activa actual
+            const clienteGuardado = localStorage.getItem('sesion_cliente_activa');
+            if (clienteGuardado) {
+                clienteActual = JSON.parse(clienteGuardado);
+                document.getElementById('modal-registro').style.display = 'none';
+                document.getElementById('usuario-identificado').innerText = `👤 ${clienteActual.nombre}`;
+                document.getElementById('contacto-correo').value = clienteActual.correo;
+                document.getElementById('btn-logout').style.display = 'inline-block';
+                cargarHistorialCliente();
+            } else {
+                document.getElementById('modal-registro').style.display = 'flex';
+                document.getElementById('btn-logout').style.display = 'none';
+                document.getElementById('usuario-identificado').innerText = '';
+                document.getElementById('form-registro').reset();
+                document.getElementById('campos-registro-nuevo').style.display = 'block';
+            }
+        }
+
+        function registrarCliente() {
+            const correo = document.getElementById('reg-correo').value.trim().toLowerCase();
+            let clientesGlobales = JSON.parse(localStorage.getItem('clientes_techzone')) || [];
+            
+            // Buscar si ya existe el usuario
+            let usuarioAsignado = clientesGlobales.find(c => c.correo === correo);
+
+            if (!usuarioAsignado) {
+                // Si no existe, creamos un registro nuevo
+                const nombre = document.getElementById('reg-nombre').value.trim();
+                const telefono = document.getElementById('reg-telefono').value.trim();
+                const pais = document.getElementById('reg-pais').value.trim();
+
+                if(!nombre || !telefono || !pais) {
+                    alert("Por favor completa todos los campos para el nuevo registro.");
+                    return;
+                }
+
+                usuarioAsignado = { nombre, correo, telefono, pais, fechaRegistro: new Date().toLocaleString('es-MX') };
+                clientesGlobales.unshift(usuarioAsignado);
+                localStorage.setItem('clientes_techzone', JSON.stringify(clientesGlobales));
+            }
+
+            // Iniciar sesión con el usuario obtenido (sea nuevo o viejo)
+            localStorage.setItem('sesion_cliente_activa', JSON.stringify(usuarioAsignado));
+            verificarSesionCliente();
+        }
+
+        function cerrarSesion() {
+            localStorage.removeItem('sesion_cliente_activa');
+            vaciarCarrito();
+            verificarSesionCliente();
+        }
+
+        function cambiarPestana(event, idSeccion) {
+            const secciones = document.querySelectorAll('.seccion-productos');
+            secciones.forEach(sec => sec.classList.remove('activo'));
+            const botones = document.querySelectorAll('.tab-boton');
+            botones.forEach(btn => btn.classList.remove('activo'));
+
+            document.getElementById(idSeccion).classList.add('activo');
+            event.currentTarget.classList.add('activo');
+        }
+
+        function agregarAlCarrito(nombre, precio) {
+            carrito.push({ nombre, precio });
+            actualizarInterfazCarrito();
+        }
+
+        function vaciarCarrito() {
+            carrito = [];
+            actualizarInterfazCarrito();
+        }
+
+        function actualizarInterfazCarrito() {
+            const listaCarrito = document.getElementById('items-carrito');
+            const totalPrecioElemento = document.getElementById('total-precio');
+            const contadorCarrito = document.getElementById('cart-counter');
+            listaCarrito.innerHTML = '';
+            
+            if (carrito.length === 0) {
+                listaCarrito.innerHTML = '<li style="color: var(--texto-mutado); text-align: center; padding-top: 20px;">El carrito está vacío</li>';
+                totalPrecioElemento.innerText = '$0.00';
+                contadorCarrito.innerText = 'Carrito: 0';
+                return;
+            }
+
+            total = 0;
+            carrito.forEach((item) => {
+                const li = document.createElement('li');
+                li.classList.add('item-carrito');
+                li.innerHTML = `<span>${item.nombre}</span> <strong>$${item.precio.toFixed(2)}</strong>`;
+                listaCarrito.appendChild(li);
+                total += item.precio;
+            });
+
+            totalPrecioElemento.innerText = `$${total.toFixed(2)}`;
+            contadorCarrito.innerText = `Carrito: ${carrito.length}`;
+        }
+
+        function seleccionarMetodo(metodo) {
+            metodoSeleccionado = metodo;
+            document.getElementById('btn-tarjeta').classList.remove('activo');
+            document.getElementById('btn-paypal').classList.remove('activo');
+            document.getElementById('btn-transf').classList.remove('activo');
+            document.getElementById(`btn-${metodo}`).classList.add('activo');
+
+            const seccionTarjeta = document.getElementById('seccion-tarjeta');
+            const seccionAlternativa = document.getElementById('seccion-alternativa');
+            
+            if (metodo === 'tarjeta') {
+                seccionTarjeta.style.display = 'block';
+                seccionAlternativa.style.display = 'none';
+                configurarAtributosRequeridos(true);
+            } else {
+                seccionTarjeta.style.display = 'none';
+                seccionAlternativa.style.display = 'block';
+                configurarAtributosRequeridos(false);
+            }
+        }
+
+        function configurarAtributosRequeridos(estado) {
+            document.getElementById('card-name').required = estado;
+            document.getElementById('card-number').required = estado;
+            document.getElementById('card-expiry').required = estado;
+            document.getElementById('card-cvc').required = estado;
+        }
+
+        function procesarCheckout() {
+            if (carrito.length === 0) {
+                alert("Por favor introduce artículos en tu carrito antes de proceder.");
+                return;
+            }
+
+            const fechaActual = new Date().toLocaleString('es-MX', { hour12: true });
+            const idOrden = 'TZ-' + Math.floor(100000 + Math.random() * 900000);
+            const productosComprados = carrito.map(item => item.nombre).join(', ');
+
+            const nuevaCompra = {
+                id: idOrden,
+                cliente: clienteActual ? clienteActual.nombre : "Anónimo",
+                correo: clienteActual ? clienteActual.correo : "N/A",
+                fecha: fechaActual,
+                productos: productosComprados,
+                total: total.toFixed(2),
+                metodo: metodoSeleccionado.toUpperCase()
+            };
+
+            let historialGlobal = JSON.parse(localStorage.getItem('historial_ventas')) || [];
+            historialGlobal.unshift(nuevaCompra);
+            localStorage.setItem('historial_ventas', JSON.stringify(historialGlobal));
+
+            if (metodoSeleccionado === 'tarjeta') {
+                const nombre = document.getElementById('card-name').value;
+                alert(`¡Transacción Autorizada!\n\nGracias ${nombre}. Pedido ${idOrden} creado.`);
+            } else {
+                alert(`Orden de pago procesada bajo el ID: ${idOrden}`);
+            }
+
+            document.getElementById('form-pago').reset();
+            vaciarCarrito();
+            cargarHistorialCliente();
+        }
+
+        function cargarHistorialCliente() {
+            const contenedor = document.getElementById('historial-cliente');
+            let historialGlobal = JSON.parse(localStorage.getItem('historial_ventas')) || [];
+
+            let comprasCliente = historialGlobal.filter(compra => compra.correo === clienteActual.correo);
+
+            if (comprasCliente.length === 0) {
+                contenedor.innerHTML = '<p style="color: var(--texto-mutado); text-align: center; padding: 20px 0;">Aún no has realizado compras.</p>';
+                return;
+            }
+
+            contenedor.innerHTML = '';
+            comprasCliente.forEach(compra => {
+                const div = document.createElement('div');
+                div.classList.add('ticket-compra');
+                div.innerHTML = `
+                    <div class="ticket-header">
+                        <span>${compra.id}</span>
+                        <span>${compra.fecha}</span>
+                    </div>
+                    <div style="font-weight:500; margin-bottom:4px; color: #fff;">${compra.productos}</div>
+                    <div style="color:var(--acento); font-size:12px;">Total: $${compra.total} via ${compra.metodo}</div>
+                `;
+                contenedor.appendChild(div);
+            });
+        }
+
+        function enviarMensajeSoporte() {
+            const mensaje = document.getElementById('contacto-mensaje').value;
+            if (!mensaje.trim()) {
+                alert("Por favor escribe tu duda o queja.");
+                return;
+            }
+
+            const nuevaSolicitud = {
+                cliente: clienteActual.nombre,
+                correo: clienteActual.correo,
+                mensaje: mensaje,
+                fecha: new Date().toLocaleString('es-MX')
+            };
+
+            let solicitudesGlobales = JSON.parse(localStorage.getItem('quejas_techzone')) || [];
+            solicitudesGlobales.unshift(nuevaSolicitud);
+            localStorage.setItem('quejas_techzone', JSON.stringify(solicitudesGlobales));
+
+            alert('Mensaje enviado a nuestro servicio premium.');
+            document.getElementById('contacto-mensaje').value = '';
+        }
+
+        function abrirModalHistorial() {
+            cargarHistorialCliente();
+            document.getElementById('modal-historial').style.display = 'flex';
+        }
+
+        function cerrarModalHistorial() {
+            document.getElementById('modal-historial').style.none;
+            document.getElementById('modal-historial').style.display = 'none';
+        }
+
+        function cerrarModalHistorialExterno(e) {
+            if (e.target.id === 'modal-historial') {
+                cerrarModalHistorial();
+            }
+        }
+
+        document.getElementById('card-number').addEventListener('input', function (e) {
+            e.target.value = e.target.value.replace(/[^\d]/g, '').replace(/(.{4})/g, '$1 ').trim();
+        });
+    </script>
+</body>
+</html>
